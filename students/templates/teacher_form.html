@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if teacher %}Edit Teacher{% else %}Add Teacher{% endif %} | Student System{% endblock %}
+
+{% block content %}
+    <h1 class="page-title">{% if teacher %}Edit Teacher{% else %}Add Teacher{% endif %}</h1>
+    <p class="page-subtitle">Enter the teacher details below.</p>
+
+    <div class="card">
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label>Teacher ID</label>
+                <input type="text" name="teacher_id" value="{{ teacher.teacher_id|default:next_teacher_id }}" readonly>
+                <div class="help-text">Auto-generated preview. Your saved ID will appear on the details page.</div>
+            </div>
+
+            <div class="form-group">
+                <label>First name <span class="required-star">*</span></label>
+                <input type="text" name="first_name" value="{{ teacher.first_name|default:'' }}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Middle name</label>
+                <input type="text" name="middle_name" value="{{ teacher.middle_name|default:'' }}">
+            </div>
+
+            <div class="form-group">
+                <label>Last name <span class="required-star">*</span></label>
+                <input type="text" name="last_name" value="{{ teacher.last_name|default:'' }}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Department <span class="required-star">*</span></label>
+                <select name="department" required>
+                    <option value="">- Select an option -</option>
+                    {% for d in departments %}
+                        <option value="{{ d.id }}" {% if teacher.department.id == d.id %}selected{% endif %}>
+                            {{ d.code }} - {{ d.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+                <div class="help-text">Need a new option? <a href="{% url 'department_create' %}">Add a department</a>.</div>
+            </div>
+
+            <div class="form-group">
+                <label>Email <span class="required-star">*</span></label>
+                <input type="email" name="email" value="{{ teacher.email|default:'' }}" required>
+            </div>
+
+            <div class="btn-group">
+                <button type="submit" class="btn btn-primary">{% if teacher %}Update Teacher{% else %}Save Teacher{% endif %}</button>
+                <a href="{% url 'teacher_list' %}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+{% endblock %}
