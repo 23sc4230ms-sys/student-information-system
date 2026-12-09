@@ -1,10 +1,11 @@
+
 from django.urls import path
 from django.views.generic import RedirectView
 from . import views
 
 urlpatterns = [
-    # Redirect root URL (http://127.0.0.1:8000/) directly to /admin/
-    path('', RedirectView.as_view(url='/admin/', permanent=False)),
+    # Open Student List directly instead of Django Admin
+    path('', views.student_list, name='home'),
 
     # Students
     path('students/', views.student_list, name='student_list'),
