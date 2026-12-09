@@ -60,7 +60,7 @@ class Teacher(models.Model):
         if not self.teacher_id:
             self.teacher_id = self.generate_next_id()
 
-        # Convert empty middle name into None
+        # Convert empty or whitespace-only middle name to NULL
         if not self.middle_name or not self.middle_name.strip():
             self.middle_name = None
 
@@ -68,7 +68,7 @@ class Teacher(models.Model):
 
     @property
     def middle_name_display(self):
-        # Display NULL if middle name has no value
+        # Display NULL when middle name is empty
         return self.middle_name if self.middle_name else "NULL"
 
     def __str__(self):
