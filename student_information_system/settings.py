@@ -1,4 +1,3 @@
-
 """
 Django settings for student_information_system project.
 """
@@ -21,7 +20,7 @@ SECRET_KEY = os.environ.get(
 DEBUG = os.environ.get('DEBUG', 'False').lower() == 'true'
 
 
-ALLOWED_HOSTS = ['localhost', '127.0.0.1']
+ALLOWED_HOSTS = ['localhost', '127.0.0.1', '.onrender.com']
 
 CSRF_TRUSTED_ORIGINS = [
     'http://localhost:8000',
@@ -31,7 +30,8 @@ CSRF_TRUSTED_ORIGINS = [
 RENDER_EXTERNAL_HOSTNAME = os.environ.get('RENDER_EXTERNAL_HOSTNAME')
 
 if RENDER_EXTERNAL_HOSTNAME:
-    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+    if RENDER_EXTERNAL_HOSTNAME not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
     CSRF_TRUSTED_ORIGINS.append(
         f'https://{RENDER_EXTERNAL_HOSTNAME}'
     )
@@ -112,25 +112,32 @@ WSGI_APPLICATION = 'student_information_system.wsgi.application'
 # DATABASE CONFIGURATION
 
 DATABASE_URL = os.environ.get('DATABASE_URL')
+LOCAL_DB_PASSWORD = os.environ.get('LOCAL_DB_PASSWORD')
 
 if DATABASE_URL:
     DATABASES = {
-        'default': dj_database_url.parse(
-            DATABASE_URL,
+        'default': dj_database_url.config(
             conn_max_age=600,
-            ssl_require=True,
         )
     }
-else:
-    # Local development database
+elif LOCAL_DB_PASSWORD:
+    # Local PostgreSQL database (when LOCAL_DB_PASSWORD is set)
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.postgresql',
             'NAME': 'student_information_db',
             'USER': 'django_user',
-            'PASSWORD': os.environ.get('LOCAL_DB_PASSWORD', ''),
+            'PASSWORD': LOCAL_DB_PASSWORD,
             'HOST': 'localhost',
             'PORT': '5432',
+        }
+    }
+else:
+    # Default local SQLite fallback when no PostgreSQL credentials are set
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
         }
     }
 
@@ -175,18 +182,14 @@ STORAGES = {
         "BACKEND": "django.core.files.storage.FileSystemStorage",
     },
     "staticfiles": {
-        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
     },
 }
 
 
 # EMAIL
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
 
 # DEFAULT PRIMARY KEY
