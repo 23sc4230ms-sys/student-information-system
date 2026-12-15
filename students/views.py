@@ -7,9 +7,6 @@ from .models import Student, Teacher, Department
 def about(request):
     return HttpResponse("This is the About Page.")
 
-
-# --- STUDENT CRUD ---
-
 def student_list(request):
     students = Student.objects.all().order_by('id')
     return render(request, 'student_list.html', {'students': students})
@@ -28,7 +25,6 @@ def student_create(request):
         return redirect('student_list')
 
     return render(request, 'student_form.html')
-
 
 def student_update(request, id):
     student = get_object_or_404(Student, id=id)

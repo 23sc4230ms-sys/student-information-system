@@ -133,7 +133,7 @@ elif LOCAL_DB_PASSWORD:
         }
     }
 else:
-    # Default local SQLite fallback when no PostgreSQL credentials are set
+    
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.sqlite3',
