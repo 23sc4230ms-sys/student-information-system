@@ -1,4 +1,3 @@
-
 {% extends 'base.html' %}
 
 {% block title %}Teachers | Student System{% endblock %}
@@ -34,9 +33,9 @@
                     <td>{{ teacher.last_name }}</td>
                     <td>{{ teacher.department.code }}</td>
                     <td>{{ teacher.email }}</td>
-                    <td>
-                        <a class="btn btn-edit" href="{% url 'teacher_update' teacher.id %}">Edit</a>
-                        <a class="btn btn-delete" href="{% url 'teacher_delete' teacher.id %}">Delete</a>
+                    <td style="white-space: nowrap;">
+                        <a class="btn btn-edit" href="{% url 'teacher_update' teacher.pk %}">Edit</a>
+                        <a class="btn btn-delete" href="{% url 'teacher_delete' teacher.pk %}">Delete</a>
                     </td>
                 </tr>
                 {% empty %}
